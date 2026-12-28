@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "updated": "2026-12-29",
+  "note": "levels 的键是 knowledge-graph.json 里的节点 id；值是 L0–L6。只有拿到 evidence 里的实际证据才能升级。",
+  "levels": {},
+  "evidence": []
+}

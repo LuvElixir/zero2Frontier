@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>第一课 · 当你向 AI 发送一句话，究竟发生了什么？</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../css/app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/">AI MASTERY</a>
+      <span class="crumbs">学习中心 / 第一课</span>
+      <span class="spacer"></span>
+      <div class="seg" role="tablist" aria-label="视图">
+        <button type="button" id="tab-dissect" data-testid="tab-dissect" aria-pressed="true">拆解</button>
+        <button type="button" id="tab-compare" data-testid="tab-compare" aria-pressed="false">对照</button>
+      </div>
+    </header>
+
+    <main class="lesson">
+      <section class="lesson-head">
+        <p class="eyebrow">第一课 · 交互实验</p>
+        <h1 data-testid="lesson-title">当你向 AI 发送一句话，究竟发生了什么？</h1>
+        <p class="lede">
+          在左边输入一句话，然后单步或播放，看它怎样一层一层变成回答。每一层都标了性质：真实计算、简化实现、概念模拟，还是本课未打开。
+        </p>
+        <div class="modebar">
+          <div class="seg" id="mode-switch" role="group" aria-label="模式"></div>
+          <span class="mode-note" id="mode-note"></span>
+        </div>
+      </section>
+
+      <section class="dissect" id="view-dissect">
+        <aside class="controls" id="controls" aria-label="实验参数"></aside>
+        <div class="stage-col">
+          <div class="rail" id="rail" data-testid="rail" aria-label="阶段"></div>
+          <article class="panel" id="panel" data-testid="panel"></article>
+          <div id="predict-slot"></div>
+        </div>
+      </section>
+
+      <section id="view-compare" hidden></section>
+    </main>
+
+    <footer class="playbar" id="playbar"></footer>
+
+    <script type="module" src="ui/main.js"></script>
+  </body>
+</html>

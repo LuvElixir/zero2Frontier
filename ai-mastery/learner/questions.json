@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "updated": "2026-12-29",
+  "items": [
+    {
+      "id": "q-001",
+      "question": "真实的 Transformer 内部到底怎么把上下文变成下一 token 的概率？",
+      "from": "lesson-01",
+      "track": "T4",
+      "status": "open",
+      "note": "第一课把这一层明确标为「未打开」。"
+    },
+    {
+      "id": "q-002",
+      "question": "同一个模型换一个 Harness 表现为什么不同？哪些能力属于模型，哪些属于工具、环境、上下文与 Harness？",
+      "from": "lesson-01",
+      "track": "T8",
+      "status": "open",
+      "note": "需要用对照实验区分，而不是靠直觉。"
+    },
+    {
+      "id": "q-003",
+      "question": "上下文窗口已经很大，模型为什么还是会忘事？",
+      "from": "lesson-01",
+      "track": "T8",
+      "status": "open",
+      "note": "第一课里能看到「窗口挤掉系统提示词」的真实效果，但真实模型的原因更复杂。"
+    },
+    {
+      "id": "q-004",
+      "question": "验证器能发现错误，但系统怎么真正修复？发现与修复之间差了什么？",
+      "from": "lesson-01",
+      "track": "T8",
+      "status": "open",
+      "note": "第一课的故障注入实验里，验证器发现了问题，但系统无法自行修复。"
+    },
+    {
+      "id": "q-005",
+      "question": "如果不给 Agent 终止条件，它会一直运行吗？真实成本如何？",
+      "from": "lesson-01",
+      "track": "T8",
+      "status": "open",
+      "note": "第一课用硬性上限防止真的烧钱；真实系统里这一步由预算与终止条件负责。"
+    }
+  ]
+}
