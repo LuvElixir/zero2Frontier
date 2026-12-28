@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-29T01:30:00+08:00",
+  "updated": "2026-12-29T02:00:00+08:00",
   "round": 1,
   "current": {
     "unitId": "lesson-01",
@@ -22,14 +22,17 @@
   "sessions": [
     {
       "date": "2026-12-29",
-      "what": "初始化：环境检查、课程主线 v1（知识地图 + 优先级 + 路线图）、学习中心 v1、第一课交互实验台；实际运行并验证三套测试（引擎 55 / 服务 21 / 界面 37），修掉 4 处版式问题",
+      "what": "初始化：环境检查、课程主线 v1（知识地图 + 优先级 + 路线图）、学习中心 v1、第一课交互实验台；四套测试全部通过（引擎 55 / 服务 21 / 界面 38 / 静态站点 8）；修掉 4 处版式问题和「预测对照结果只显示几毫秒」的缺陷；打包并发布公开网站，建 GitHub 仓库（公开，MIT）",
       "artifacts": [
         "curriculum/knowledge-graph.json",
         "curriculum/priorities.md",
         "curriculum/roadmap.md",
         "interactive/",
         "lessons/01-what-happens/",
+        "scripts/build_site.py",
+        "site/（静态站点打包产物）",
         "journal/2026-12-29-init.md",
+        "journal/2026-12-29-publish.md",
         "README.md",
         "AGENTS.md"
       ],

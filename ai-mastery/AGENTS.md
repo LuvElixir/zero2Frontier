@@ -59,8 +59,16 @@ python3 scripts/serve.py --port 8765                              # 学习中心
 node --test tests/engine.test.mjs                                  # 引擎
 python3 -m unittest discover -s tests -p 'test_server.py'          # 本地服务
 python3 -m unittest discover -s tests -p 'test_ui.py'              # 界面
+python3 -m unittest discover -s tests -p 'test_site.py'            # 静态站点
+python3 scripts/build_site.py                                      # 打包 site/
 bash scripts/check.sh                                              # 全部
 ```
+
+## 线上站点
+
+- 地址：<https://ai-mastery-lab.space.mcode.cn>（部署 node_id：478936345117858）。
+- 内容来自 `site/`，由 `python3 scripts/build_site.py` 生成。改线上内容要重新打包后原位更新（带 node_id，不换域名）。
+- 线上的学习进度存在访问者浏览器里，不会写回 `learner/progress.json`；需要同步时手动把预测记录补进本地文件。
 
 ## 不要做的事
 

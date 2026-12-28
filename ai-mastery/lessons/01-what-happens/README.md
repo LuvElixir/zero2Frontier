@@ -49,6 +49,8 @@ Agent：    用户目标 → Harness → 模型请求 → 工具选择 → 工�
 
 预测卡的「哪个选项与观察一致」不是写死的：每个选项声明它预期的事实，事实由引擎当场算出，两者一致才算一致。
 
+已经对照过的预测卡会一直留在页面上（用存档的证据渲染，参数改回去也不会消失），下一张预测卡接在它后面。
+
 ## 目录
 
 ```text
@@ -74,7 +76,8 @@ lessons/01-what-happens/
 tests/
   engine.test.mjs       引擎测试（node --test，55 条）
   test_server.py        本地服务测试（21 条）
-  test_ui.py            浏览器端到端测试（37 条）
+  test_ui.py            浏览器端到端测试（38 条）
+  test_site.py          静态站点端到端测试（8 条）
 ```
 
 全部检查：`bash scripts/check.sh`。
