@@ -72,11 +72,11 @@ interactive/lesson01/
   ui/                   界面
 lessons/01-what-happens/
   README.md             本文件
-  evidence/             2026-12-29 实际运行截图（5 张，改版后重新生成）
+  evidence/             2026-12-29 实际运行截图（5 张，可读性优化后重新生成）
 tests/
   engine.test.mjs       引擎测试（node --test，55 条）
   test_server.py        本地服务测试（22 条）
-  test_ui.py            浏览器端到端测试（50 条）
+  test_ui.py            浏览器端到端测试（54 条，含 4 条可读性判据）
   test_site.py          静态站点端到端测试（9 条）
 ```
 

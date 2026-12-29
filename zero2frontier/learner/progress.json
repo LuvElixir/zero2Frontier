@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-29T17:44:00+08:00",
+  "updated": "2026-12-29T22:43:00+08:00",
   "round": 1,
   "current": {
     "unitId": "lesson-01",
@@ -53,6 +53,20 @@
         "lessons/01-what-happens/evidence/",
         "README.md",
         "journal/2026-12-29-rebrand.md"
+      ],
+      "next": "在第一课里从「用户输入」走到「输出结果」，写下第一个预测"
+    },
+    {
+      "date": "2026-12-29",
+      "what": "可读性优化：新增 4 条可读性判据（可见文字 ≥ 13px、对比度 ≥ 4.5:1、正文每行 ≤ 46em、行高 ≥ 1.5 倍，浅色 1440 / 深色 1440 / 浅色 390 都量）并先看到红；建立 13 / 14 / 15 / 16 / 18 五级字号阶梯，二、三级墨色提到 4.5:1 以上，说明文字栏宽 44em，段落与标题的换行规则，19 处留白；修掉 8 处缺陷（继续卡眉标被正文规则盖掉、写死的内联字号、文档栏过宽、记录卡片左挤右空、示例胶囊折出孤字、token 与编号一样大、播放岛在 901–1000px 折成两行、栏宽规则按类名写而落空）；四套测试全部通过（引擎 55 / 服务 22 / 界面 54 / 静态站点 9）；线上站点原位更新，线上复核结果记在 journal/2026-12-29-readability.md",
+      "artifacts": [
+        "interactive/css/app.css",
+        "interactive/lesson01/ui/controls.js",
+        "tests/test_ui.py",
+        "lessons/01-what-happens/evidence/",
+        "README.md",
+        "lessons/01-what-happens/README.md",
+        "journal/2026-12-29-readability.md"
       ],
       "next": "在第一课里从「用户输入」走到「输出结果」，写下第一个预测"
     }

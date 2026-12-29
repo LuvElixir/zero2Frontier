@@ -62,7 +62,8 @@ PROGRESS_FIXTURE = {
             "matched": None,
         }
     ],
-    "nextStep": "打开第一课，走到输出",
+    # nextStep 用真实进度里的长文案：夹具文案太短，行宽判据就测不出「下一步」这段越界。
+    "nextStep": "打开第一课 → 单步或播放走到「输出结果」→ 在预测卡上写下预测 1（把系统提示词切到「关」，输出会怎样？）",
 }
 
 TASK = "仓库里一共有多少件物品？"
@@ -77,6 +78,184 @@ BANNED_EASING = re.compile(r"(?<![\w-])(?:ease-in-out|linear)(?![\w-])")
 
 FONT_FAMILIES = ["Fraunces", "Geist", "Geist Mono"]
 GITHUB_URL = "https://github.com/LuvElixir"
+
+# ---------- 可读性判据（章程 5.2：清晰层级、优秀中文排版、合理字号行距） ----------
+
+MIN_FONT_PX = 13  # 字号下限：再小，中文笔画在 1440 屏上就开始糊。
+MIN_CONTRAST = 4.5  # 对比度下限：WCAG AA 对普通文字的要求。
+MAX_LINE_EM = 46  # 正文每行最多多少个汉字宽：中文排版舒适区间的上限。
+MIN_LINE_HEIGHT = 1.5  # 正文行高下限（倍数）。
+
+# 在页面里量每一处可见文字：字号、与实际背景的对比度、最长一行的宽度（em）、行高倍数。
+# 背景按「从元素往上逐层叠到根」合成，所以半透明底（玻璃导航、播放岛）也按实际颜色算；
+# 文字颜色乘上祖先链的 opacity，被禁用控件单独标出来（WCAG 不要求禁用控件达标）。
+TEXT_METRICS_JS = r"""
+() => {
+  const parseColor = (c) => {
+    const m = String(c).match(/rgba?\(([^)]+)\)/);
+    if (!m) return null;
+    const p = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+    return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+  };
+  const over = (fg, bg) => ({
+    r: fg.r * fg.a + bg.r * (1 - fg.a),
+    g: fg.g * fg.a + bg.g * (1 - fg.a),
+    b: fg.b * fg.a + bg.b * (1 - fg.a),
+    a: 1,
+  });
+  const lin = (v) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+  };
+  const lum = (c) => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+  const ratio = (a, b) => {
+    const l1 = lum(a);
+    const l2 = lum(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  };
+  const chainOpacity = (el) => {
+    let o = 1;
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity);
+    return o;
+  };
+  const bgOf = (el) => {
+    const layers = [];
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      const c = parseColor(cs.backgroundColor);
+      if (c && c.a > 0) layers.push({ r: c.r, g: c.g, b: c.b, a: c.a * parseFloat(cs.opacity) });
+    }
+    let base = { r: 255, g: 255, b: 255, a: 1 };
+    for (let i = layers.length - 1; i >= 0; i--) base = over(layers[i], base);
+    return base;
+  };
+  const notRendered = (el) => {
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse') return true;
+      if (parseFloat(cs.opacity) === 0) return true;
+    }
+    const r = el.getBoundingClientRect();
+    return r.width <= 0 || r.height <= 0;
+  };
+  const inSvg = (el) => {
+    for (let n = el; n; n = n.parentElement) {
+      if (n.tagName && n.tagName.toLowerCase() === 'svg') return true;
+    }
+    return false;
+  };
+  const name = (el) => {
+    const tag = el.tagName.toLowerCase();
+    const id = el.id ? '#' + el.id : '';
+    const cls =
+      typeof el.className === 'string' && el.className.trim()
+        ? '.' + el.className.trim().split(/\s+/).join('.')
+        : '';
+    return tag + id + cls;
+  };
+  const SKIP = new Set(['script', 'style', 'noscript', 'template', 'title', 'option']);
+  const BLOCKISH = new Set(['block', 'flow-root', 'list-item']);
+  const items = [];
+  const describe = (el, cs, text, node, kind) => {
+    const size = parseFloat(cs.fontSize);
+    const bg = bgOf(el);
+    const raw = parseColor(cs.color) || { r: 0, g: 0, b: 0, a: 1 };
+    const fg = over({ r: raw.r, g: raw.g, b: raw.b, a: raw.a * chainOpacity(el) }, bg);
+    let lineEm = 0;
+    if (node && text.length >= 40) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) lineEm = Math.max(lineEm, r.width / size);
+    }
+    const lh = cs.lineHeight === 'normal' ? 1.2 : parseFloat(cs.lineHeight) / size;
+    const tag = el.tagName.toLowerCase();
+    items.push({
+      sel: name(el) + kind,
+      text: text.slice(0, 24),
+      chars: text.length,
+      size: Math.round(size * 100) / 100,
+      contrast: Math.round(ratio(fg, bg) * 100) / 100,
+      lineEm: Math.round(lineEm * 10) / 10,
+      lineHeight: Math.round(lh * 100) / 100,
+      prose: !kind && text.length >= 40 && BLOCKISH.has(cs.display) && !/^pre/.test(cs.whiteSpace) && !SKIP.has(tag),
+      disabled: !!el.closest(':disabled, [aria-disabled="true"]'),
+    });
+  };
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) {
+    if (walker.currentNode.nodeValue.trim()) nodes.push(walker.currentNode);
+  }
+  for (const node of nodes) {
+    const el = node.parentElement;
+    if (!el || SKIP.has(el.tagName.toLowerCase()) || inSvg(el) || notRendered(el)) continue;
+    describe(el, getComputedStyle(el), node.nodeValue.trim(), node, '');
+  }
+  for (const el of document.body.querySelectorAll('*')) {
+    const tag = el.tagName.toLowerCase();
+    if (SKIP.has(tag) || inSvg(el) || notRendered(el)) continue;
+    for (const which of ['::before', '::after']) {
+      const cs = getComputedStyle(el, which);
+      const m = String(cs.content).match(/^"([\s\S]*)"$/);
+      if (!m || !m[1].trim()) continue;
+      describe(el, cs, m[1].trim(), null, which);
+    }
+    if (el.placeholder && el.placeholder.trim()) {
+      describe(el, getComputedStyle(el, '::placeholder'), el.placeholder.trim(), null, '::placeholder');
+    }
+  }
+  return items;
+}
+"""
+
+
+def measure_views(page, base, full=True):
+    """把学习中心与第一课的视图走一遍，返回 [(视图标签, 文字度量列表)]。
+
+    full=False 时只走第一课语言模型模式的首尾两个阶段（窄屏抽查用）。
+    预测卡的三种状态（待预测 / 已记录 / 已对照）都覆盖到：遇到待预测的卡就选第一个选项。
+    """
+    views = []
+
+    def settle():
+        # 入场动画会改 opacity，量到的是「半透明时的颜色」；等它播完再量。
+        page.wait_for_function("() => document.getAnimations().length === 0", timeout=8000)
+
+    def open_details():
+        page.evaluate("() => { for (const d of document.querySelectorAll('details')) d.open = true; }")
+        page.wait_for_timeout(60)
+
+    def snap(label):
+        settle()
+        views.append((label, page.evaluate(TEXT_METRICS_JS)))
+
+    page.goto(base + "/", wait_until="networkidle")
+    for tab in ("overview", "map", "roadmap", "progress"):
+        if tab != "overview":
+            page.locator(f'[data-testid="tab-{tab}"]').click()
+            page.wait_for_timeout(150)
+        snap(f"首页/{tab}")
+
+    for mode in (("lm", "tools", "agent") if full else ("lm",)):
+        page.goto(f"{base}/lesson01/?mode={mode}", wait_until="networkidle")
+        stages = page.evaluate(
+            "() => [...document.querySelectorAll('[data-testid=\"rail-node\"]')].map((b) => b.dataset.stage)"
+        )
+        if not full:
+            stages = stages[:1] + stages[-1:]
+        for stage in stages:
+            page.locator(f'[data-testid="rail-node"][data-stage="{stage}"]').click()
+            open_details()
+            option = page.locator('[data-testid="predict-option"]').first
+            if option.count() and option.is_visible():
+                option.click()
+                page.wait_for_timeout(250)
+                open_details()
+            snap(f"第一课/{mode}/{stage}")
+
+    page.goto(f"{base}/lesson01/?tab=compare", wait_until="networkidle")
+    snap("第一课/对照")
+    return views
 
 
 def css_problems(css):
@@ -315,7 +494,7 @@ class HomeTest(UiTestBase):
         self.click("tab-progress")
         expect(self.t("prediction-item")).to_have_count(1)
         expect(self.t("question-item")).to_have_count(5)
-        expect(self.t("next-step")).to_contain_text("打开第一课，走到输出")
+        expect(self.t("next-step")).to_contain_text("在预测卡上写下预测 1")
 
 
 class LessonTest(UiTestBase):
@@ -952,6 +1131,112 @@ class DesignTest(UiTestBase):
         self.page.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
         self.page.wait_for_timeout(250)
         self.assertTrue(self.zone_hit('[data-testid="github-link"]')["hit"], "页脚贴底时，检查没有报警")
+
+
+class ReadabilityTest(UiTestBase):
+    """可读性判据：字号下限、对比度、每行宽度、行高。
+
+    全部视图在 setUpClass 里量一遍（浅色 1440、深色 1440、浅色 390），用例只做断言。
+    每条判据配一条反向检查：把对应的样式弄坏，确认判据会报警。
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.measured = {}
+        for name, scheme, viewport, full in (
+            ("浅色 1440", "light", {"width": 1440, "height": 900}, True),
+            ("深色 1440", "dark", {"width": 1440, "height": 900}, True),
+            ("浅色 390", "light", {"width": 390, "height": 844}, False),
+        ):
+            # 每轮从夹具进度开始：上一轮点过的预测卡不会影响下一轮看到的界面。
+            (cls.tmp / "learner" / "progress.json").write_text(
+                json.dumps(PROGRESS_FIXTURE, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            context = cls.browser.new_context(viewport=viewport, color_scheme=scheme)
+            page = context.new_page()
+            errors = []
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
+            cls.measured[name] = measure_views(page, cls.base, full=full)
+            context.close()
+            if errors:
+                raise AssertionError(f"{name}：遍历视图时浏览器控制台出现报错：{errors[:3]}")
+
+    def every_text(self):
+        for name, views in self.measured.items():
+            for label, items in views:
+                for item in items:
+                    yield name, label, item
+
+    @staticmethod
+    def brief(rows):
+        return [
+            f"{name}·{label}·{i['sel']}·{i['size']}px·{i['contrast']}:1·{i['lineEm']}em·行高{i['lineHeight']}·「{i['text']}」"
+            for name, label, i in rows[:12]
+        ]
+
+    def test_可见文字不小于13px(self):
+        small = [(n, l, i) for n, l, i in self.every_text() if i["size"] < MIN_FONT_PX - 0.01]
+        self.assertEqual(self.brief(small), [], f"有 {len(small)} 处文字小于 {MIN_FONT_PX}px：")
+
+        # 反向检查：把卡片正文缩到 11px，上面这条必须报警。
+        self.open("/")
+        self.page.add_style_tag(content=".bento p { font-size: 11px !important; }")
+        items = self.page.evaluate(TEXT_METRICS_JS)
+        self.assertTrue(
+            any(i["size"] < MIN_FONT_PX - 0.01 for i in items),
+            "把卡片正文缩到 11px 时，检查没有报警",
+        )
+
+    def test_文字对比度不低于4_5比1(self):
+        low = [
+            (n, l, i)
+            for n, l, i in self.every_text()
+            if not i["disabled"] and i["contrast"] < MIN_CONTRAST - 0.005
+        ]
+        self.assertEqual(self.brief(low), [], f"有 {len(low)} 处文字对比度低于 {MIN_CONTRAST}:1：")
+
+        # 反向检查：把卡片正文改成浅灰，上面这条必须报警。
+        self.open("/")
+        self.page.add_style_tag(content=".bento p { color: #cfc8be !important; }")
+        items = self.page.evaluate(TEXT_METRICS_JS)
+        self.assertTrue(
+            any(i["contrast"] < MIN_CONTRAST - 0.005 for i in items),
+            "把卡片正文改成浅灰时，检查没有报警",
+        )
+
+    def test_正文每行不超过46个汉字宽(self):
+        long_rows = [
+            (n, l, i) for n, l, i in self.every_text() if i["prose"] and i["lineEm"] > MAX_LINE_EM + 0.5
+        ]
+        self.assertEqual(self.brief(long_rows), [], f"有 {len(long_rows)} 处正文每行超过 {MAX_LINE_EM} 个汉字宽：")
+
+        # 反向检查：把文档栏拉满整页宽，上面这条必须报警。
+        self.open("/")
+        self.click("tab-roadmap")
+        self.page.add_style_tag(content=".doc { max-width: none !important; }")
+        items = self.page.evaluate(TEXT_METRICS_JS)
+        self.assertTrue(
+            any(i["prose"] and i["lineEm"] > MAX_LINE_EM + 0.5 for i in items),
+            "把文档栏拉满整页宽时，检查没有报警",
+        )
+
+    def test_正文行高不低于1_5倍(self):
+        tight = [
+            (n, l, i) for n, l, i in self.every_text() if i["prose"] and i["lineHeight"] < MIN_LINE_HEIGHT - 0.01
+        ]
+        self.assertEqual(self.brief(tight), [], f"有 {len(tight)} 处正文行高低于 {MIN_LINE_HEIGHT} 倍：")
+
+        # 反向检查：把文档栏的行高压到 1.2 倍，上面这条必须报警。
+        self.open("/")
+        self.click("tab-roadmap")
+        self.page.add_style_tag(content=".doc { line-height: 1.2 !important; }")
+        items = self.page.evaluate(TEXT_METRICS_JS)
+        self.assertTrue(
+            any(i["prose"] and i["lineHeight"] < MIN_LINE_HEIGHT - 0.01 for i in items),
+            "把文档栏行高压到 1.2 倍时，检查没有报警",
+        )
 
 
 if __name__ == "__main__":

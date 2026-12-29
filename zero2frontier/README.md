@@ -25,6 +25,10 @@ python3 scripts/serve.py            # http://127.0.0.1:8765/
 
 - 纸与墨：暖奶油底 + 浓咖啡墨，鼠尾草绿只做点缀；颜色优先承担语义（绿 = 真实、黄 = 简化、蓝 = 模拟、红 = 失败、灰 = 未打开）。
 - 自托管字体在 `interactive/fonts/`：Fraunces（标题）、Geist（正文）、Geist Mono（代码），都是 SIL OFL 1.1 许可的 latin 子集（许可全文在 `interactive/fonts/LICENSE-OFL.txt`，线上站点一并发布）；中文落到系统字体（PingFang SC / Songti SC / Noto CJK）。网站不向任何第三方请求字体。
+- 字号走五级阶梯：微字 13 / 次级 14 / 控件 15 / 正文 16 / 导语 18（`--fs-micro` … `--fs-lead`），13px 是硬下限；正文 16px、行高 1.7。
+- 二、三级墨色都过 WCAG AA（4.5:1）：浅色 `#62594f` / `#736a61`，深色 `#b0a79b` / `#9a9186`；占位文字也用三级墨色，不用浏览器默认的半透明灰。
+- 说明文字最多 44 个汉字宽（`--measure`），图表、表格、代码块仍然占满整栏；段落用 `text-wrap: pretty` 避免孤字末行，标题与短句用 `balance` 等长换行。
+- 可读性由四条判据守住（见「验证」）：可见文字 ≥ 13px、对比度 ≥ 4.5:1（禁用控件豁免）、正文每行 ≤ 46em、行高 ≥ 1.5 倍，浅色 1440 / 深色 1440 / 浅色 390 三种情况都量。
 - 主要容器用双层倒角（内芯 + 外环 + 发丝线）；导航是浮动胶囊，播放条是浮动岛，都不贴边。
 - 播放岛按第一课右栏居中（不压左侧参数面板），离底 72px：线上平台水印固定在右下角，控件不会被它盖住。页脚的开发者链接跟在说明文字后面，不推到最右，同一个原因。
 - 动效只用 `transform` / `opacity`，缓动是自定义 cubic-bezier；入场动画只在首次渲染时播放一次。
@@ -40,15 +44,17 @@ bash scripts/check.sh
 |---|---|---|
 | 引擎 | `node --test tests/engine.test.mjs` | 55 |
 | 本地服务 | `python3 -m unittest discover -s tests -p 'test_server.py'` | 22 |
-| 界面（真实浏览器 + 真实服务） | `python3 -m unittest discover -s tests -p 'test_ui.py'` | 50 |
+| 界面（真实浏览器 + 真实服务） | `python3 -m unittest discover -s tests -p 'test_ui.py'` | 54 |
 | 静态站点（真实浏览器 + 纯静态服务） | `python3 -m unittest discover -s tests -p 'test_site.py'` | 9 |
 
 界面测试跑在临时根目录上（`interactive/` 软链到真实界面，`curriculum/`、`learner/` 是副本），不会改动真实的学习进度。静态站点测试先打包到临时目录，再用标准库的静态文件服务提供它，模拟纯静态托管。
 
+界面套件里的 4 条可读性判据逐处量页面上的可见文字：字号、与逐层合成后的实际背景的对比度、最长一行的宽度（em）、行高倍数；每条都带一条反向测试（把样式改坏，确认判据会报警）。
+
 ## 发布成公开网站
 
 ```bash
-python3 scripts/build_site.py        # 生成 site/（38 个文件，约 338 KB）
+python3 scripts/build_site.py        # 生成 site/（39 个文件，约 349 KB）
 ```
 
 `site/` 是不依赖本地服务的纯静态站点：数据从 `data/` 读，进度存在访问者浏览器里。已发布在 <https://zero2frontier.space.mcode.cn>；旧网址 <https://ai-mastery-lab.space.mcode.cn> 仍然可用。

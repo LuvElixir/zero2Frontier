@@ -123,7 +123,7 @@ function agentControls(cfg, data) {
   const env = data.env;
   const isAgent = cfg.mode === 'agent';
   const files = Object.entries(env.files).map(
-    ([path, content]) => html`<p class="mono" style="font-size: 0.75rem">${path}<br />${content}</p>`,
+    ([path, content]) => html`<p class="mono env-file">${path}<br />${content}</p>`,
   );
   const tools = Object.entries(env.tools).map(
     ([name, t]) => html`
