@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "updated": "2026-12-29T17:44:00+08:00",
+  "round": 1,
+  "current": {
+    "unitId": "lesson-01",
+    "title": "当你向 AI 发送一句话，究竟发生了什么？",
+    "mode": "lm",
+    "stage": "input"
+  },
+  "units": [
+    {
+      "id": "lesson-01",
+      "round": 1,
+      "title": "当你向 AI 发送一句话，究竟发生了什么？",
+      "status": "in-progress",
+      "started": "2026-12-29",
+      "completed": null,
+      "evidence": []
+    }
+  ],
+  "sessions": [
+    {
+      "date": "2026-12-29",
+      "what": "初始化：环境检查、课程主线 v1（知识地图 + 优先级 + 路线图）、学习中心 v1、第一课交互实验台；四套测试全部通过（引擎 55 / 服务 21 / 界面 38 / 静态站点 8）；修掉 4 处版式问题和「预测对照结果只显示几毫秒」的缺陷；打包并发布公开网站，建 GitHub 仓库（公开，MIT）",
+      "artifacts": [
+        "curriculum/knowledge-graph.json",
+        "curriculum/priorities.md",
+        "curriculum/roadmap.md",
+        "interactive/",
+        "lessons/01-what-happens/",
+        "scripts/build_site.py",
+        "site/（静态站点打包产物）",
+        "journal/2026-12-29-init.md",
+        "journal/2026-12-29-publish.md",
+        "README.md",
+        "AGENTS.md"
+      ],
+      "next": "在第一课里从「用户输入」走到「输出结果」，写下第一个预测"
+    },
+    {
+      "date": "2026-12-29",
+      "what": "改名与视觉改版：项目从 AI MASTERY 改为 zero2Frontier（目录 ai-mastery/ → zero2frontier/，界面、脚本、测试、文档同步，章程只改标题与目录示例）；重做视觉系统（暖奶油底 + 浓咖啡墨、自托管 Fraunces / Geist / Geist Mono、双层倒角、浮动胶囊导航、浮动播放岛、不对称 bento）；页脚加上开发者 GitHub 链接；修掉三处版式缺陷（播放岛压住左侧参数面板、线上平台水印盖住控件与页脚链接、一条老判据的前提失效）；线上站点原位更新，主域名换成 zero2frontier.space.mcode.cn；四套测试全部通过（引擎 55 / 服务 22 / 界面 50 / 静态站点 9），线上 74 项检查全部通过",
+      "artifacts": [
+        "interactive/css/app.css",
+        "interactive/fonts/",
+        "interactive/index.html",
+        "interactive/lesson01/index.html",
+        "interactive/js/app.js",
+        "tests/test_ui.py",
+        "tests/test_site.py",
+        "tests/test_server.py",
+        "lessons/01-what-happens/evidence/",
+        "README.md",
+        "journal/2026-12-29-rebrand.md"
+      ],
+      "next": "在第一课里从「用户输入」走到「输出结果」，写下第一个预测"
+    }
+  ],
+  "predictions": [],
+  "nextStep": "打开第一课 → 单步或播放走到「输出结果」→ 在预测卡上写下预测 1（把系统提示词切到「关」，输出会怎样？）"
+}
