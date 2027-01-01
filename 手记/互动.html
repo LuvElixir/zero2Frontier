@@ -1,0 +1,42 @@
+<!-- trip -->
+<figure id="film" class="wide">
+<div class="screen">
+<svg viewBox="0 0 320 308" id="circuit" role="img" aria-label="模拟环线，A 的两侧为 F 和 L，两名乘客从 A 出发"></svg>
+<div class="record">
+<div class="filmcap"><span>模拟器里发生的事</span><span id="frame"></span></div>
+<div id="logs"></div>
+<div class="filmcap line"><span>观察者收到的记录</span><span>仅首尾</span></div>
+<div id="receipts"></div>
+<div id="narrate" aria-live="polite"></div>
+</div></div>
+<div class="playbar">
+<button id="play">▶　播放</button><div class="steps" role="group" aria-label="手动选择时刻"><button data-t="0">起点</button><button data-t="1">第 1 次</button><button data-t="2">第 2 次</button><button data-t="3">终点</button></div>
+<button id="other">换一位乘客 ↻</button>
+</div></figure>
+<figcaption>按本轮训练数据的生成过程回放。可暂停或点选时刻。换一位乘客，看看最后去了别处时记录怎样变化。</figcaption>
+<!-- counts -->
+<figure class="instrument wide"><div class="cap"><b>从 A 出发，最后在哪？</b><small>训练集 · 2,007 人</small></div>
+<div id="countsChart"></div>
+<figcaption>按线路展开，以 A 为中心。柱高表示人数。没有去过的站也保留下来。</figcaption></figure>
+<!-- vector -->
+<figure class="instrument wide" id="vector">
+<div class="cap"><b>①　输入一个站名</b><label>起点 <select id="station" aria-label="更换起点"></select></label></div>
+<div class="cap"><b>②　取出 <span class="picked">A</span> 的 16 个数</b><button id="compare" class="little" aria-pressed="false">对比训练前</button></div>
+<div id="heat"></div><figcaption>蓝绿色为正，橙色为负，颜色越深，绝对值越大。每格是一项数值，四舍五入到三位小数。没有事先规定哪一格叫「东」或「西」。</figcaption>
+<div class="cap"><b>③　算出 12 种去向的概率（%）</b></div>
+<div id="probs"></div><div id="rank" aria-live="polite"></div>
+</figure>
+<!-- maps -->
+<figure class="instrument wide" id="paired">
+<div class="cap"><b>对照同一站</b><label>查看 <select aria-label="核对车站" id="focusStation"></select></label></div>
+<div class="modes" role="group" aria-label="选择训练条件"><button data-mode="before">训练前</button><button data-mode="after">正常训练</button><button data-mode="shuffle">打乱终点重训</button></div>
+<div class="movie"><button id="learn">▶　回放正常训练</button><input type="range" min="0" max="240" step="1" value="240" aria-label="正常训练回放进度" id="scrub"><output id="stepnum" for="scrub"></output></div>
+<div class="maps">
+<div><b>实验者设定的线路</b><svg id="real" viewBox="0 0 300 300" role="img" aria-label="预先连接的十二站"></svg><div id="neighbors1"></div></div>
+<div><b id="maplabel">模型的 12 行数</b><svg id="projected" viewBox="0 0 300 300" role="img" aria-label="十二个车站表征的二维投影"></svg><div id="neighbors2"></div></div>
+</div>
+<div id="score" aria-live="polite"></div>
+<figcaption>橙色是所选站，蓝绿色分别标出真实邻站与 16 维中最近的两站。投影只用于看形状。这是第 16 号种子的单轮结果。回放时每一帧都取自训练，画面方向与比例为方便比较做了调整，后段加速。</figcaption>
+</figure>
+<!-- space -->
+<!-- time -->

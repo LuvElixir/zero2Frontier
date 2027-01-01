@@ -1,0 +1,26 @@
+{
+  "positive": 7,
+  "negative": 14,
+  "ordinary_line": {
+    "found": 6,
+    "missed": 1,
+    "false_alarms": 0,
+    "correct": 20
+  },
+  "regular_heptagon": {
+    "found": 7,
+    "missed": 0,
+    "false_alarms": 0,
+    "correct": 21
+  },
+  "line_orders": 5040,
+  "hits_to_order_count": {
+    "0": 462,
+    "1": 1288,
+    "2": 1666,
+    "3": 1120,
+    "4": 434,
+    "5": 56,
+    "6": 14
+  }
+}

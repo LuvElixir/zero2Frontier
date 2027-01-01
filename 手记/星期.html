@@ -1,0 +1,20 @@
+<!-- weekdemo -->
+<figure class="instrument wide" id="weekdemo">
+  <div class="cap"><b>谁要和谁交接？</b><label>一周从 <select id="startday" aria-label="选择每周第一天"></select> 开始</label></div>
+  <div class="week-controls" role="group" aria-label="星期的表示方式">
+    <button id="layline" aria-pressed="true">一排格子</button>
+    <button id="layring" aria-pressed="false">排成一圈</button>
+    <button id="rotateweek">换个起点 ↻</button>
+  </div>
+  <div id="weekstage">
+    <svg role="img" aria-label="每周相邻班次图" id="weekplot" viewBox="0 0 630 300"></svg>
+  </div>
+  <div id="weekreport" aria-live="polite"></div>
+  <figcaption>七天都保留。蓝绿色的线表示找出的交接，橙色标出漏掉的一对。切换时只改变点的排列，同一布局中相邻格点的直线距离均为一格。</figcaption>
+</figure>
+<!-- datedemo -->
+<figure class="instrument wide" id="datedemo">
+  <div class="cap"><b>相同的星期名，两种可能的经历</b><button id="dates" class="little" aria-pressed="false">查看原始日期</button></div>
+  <div id="datecards" aria-live="polite"></div>
+  <figcaption>两班都在正午开始。只保留星期名时，两个案例交给助手的输入完全相同。</figcaption>
+</figure>

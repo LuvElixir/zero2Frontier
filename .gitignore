@@ -1,10 +1,12 @@
-# 系统与编辑器
+# 本机上的个人学习档案。公开手记由同一套讲稿单独构建。
+/AGENTS.md
+/学习约定.md
+/学习手记.html
+/手记/对话轨迹.md
+/私人资料/
 .DS_Store
-*.swp
-
-# Python
 __pycache__/
-*.pyc
-
-# 静态站点打包产物（由 zero2frontier/scripts/build_site.py 生成）
-zero2frontier/site/
+*.py[cod]
+.venv/
+.env
+.env.*

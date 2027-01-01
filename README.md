@@ -1,10 +1,34 @@
-# Zero2Frontier
+# Zero to Frontier
 
-个人 AI 实验室：按 `zero2frontier/CHARTER.md`（章程）建立的长期学习仓库。
+一份从模型原理走向 Agent 工程的中文交互手记。先看一个问题怎样产生，再看模型拿到了什么证据，最后检验我们的解释。
 
-- 学习中心与第一课都在 `zero2frontier/`，说明见 `zero2frontier/README.md`。
-- 打开方式：`cd zero2frontier && python3 scripts/serve.py`，然后访问 <http://127.0.0.1:8765/>。
-- 线上：<https://zero2frontier.space.mcode.cn>（旧网址 <https://ai-mastery-lab.space.mcode.cn> 仍可用）。
-- 全部检查：`cd zero2frontier && bash scripts/check.sh`。
+**[下载离线交互手记](https://github.com/LuvElixir/Zero-to-Frontier/raw/refs/heads/main/Zero-to-Frontier.html)**　·　[八条基本原理](AI的八条基本原理.md)　·　[学习设计](学习设计.md)　·　[课堂讨论](手记/课堂讨论.md)
 
-许可证：MIT（见 `LICENSE`）。
+下载 HTML 后用浏览器打开。动画、数据、插图和切换实验都在文件里，可以离线阅读。查阅外部论文时才需要联网。
+
+## 从两条完全相同的记录开始
+
+两名乘客都从 A 出发，后来也都出现在 A。其中一位从没有动过，另一位去过 F。只看起点和终点，无法把这两段经历区分开。把成千上万条记录放在一起，却能推断出哪些站彼此相邻。
+
+| 讲稿 | 可以亲手检查什么 |
+|---|---|
+| [01　看不见的线路](实验/01-看不见的线路/第一讲.md) | 回放两名乘客，观看 12 个站的内部表征随训练改变，打乱配对后重新比较。 |
+| [02　一周从哪天开始？](实验/02-一周从哪天开始/第二讲.md) | 改动一周的起点，比较直线与七边形，同一条规则会漏掉哪次交接？ |
+
+![车站在训练前、正常训练后与打乱配对重训后的投影](实验/01-看不见的线路/站点投影.svg)
+
+三幅图来自第一讲的同一个随机种子。是否找对邻站在投影前的 16 维空间里核对。[30 轮完整统计](实验/01-看不见的线路/results.json) · [第二讲 5,040 种排法的枚举](实验/02-一周从哪天开始/week.json)
+
+## 复现实验和构建手记
+
+阅读无需安装开发工具。复现时可在 Python 3.12 环境下运行以下命令。
+
+```sh
+python3 -m pip install -r requirements.txt
+python3 -B 实验/01-看不见的线路/train.py
+python3 -B 实验/01-看不见的线路/figure.py
+python3 -B 实验/02-一周从哪天开始/check_week.py
+python3 -B 手记/生成.py --public
+```
+
+实验数据由本地模拟或枚举产生。手记中的研究图单独标明作者与许可。第一讲图源为 [Gurnee 与 Tegmark，图 1](https://arxiv.org/html/2310.02207v3#S1.F1)，第二讲图源为 [Engels 等，图 1](https://arxiv.org/html/2405.14860v3#S1.F1)。三张 PNG 均沿用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
